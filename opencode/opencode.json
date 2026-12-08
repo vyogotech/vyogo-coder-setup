@@ -1,0 +1,56 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/vyogo-coder-mini:q4",
+  "default_agent": "mini",
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama (Local)",
+      "options": {
+        "baseURL": "http://127.0.0.1:11434/v1"
+      },
+      "models": {
+        "vyogo-coder-mini:q4": {
+          "name": "Vyogo-Coder Mini v1.3 (3B Q4_K_M)",
+          "tools": true,
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+  "mcp": {
+    "vyogo": {
+      "type": "local",
+      "command": [
+        "python3",
+        "-c",
+        "import os,runpy; runpy.run_path(os.path.join(os.environ.get('XDG_CONFIG_HOME', os.path.expanduser('~/.config')), 'opencode/mcp/frappe_scaffold_mcp.py'), run_name='__main__')"
+      ],
+      "enabled": true
+    }
+  },
+  "agent": {
+    "mini": {
+      "description": "Lean Frappe v16 / ERPNext & Vyogo coding agent tuned for Vyogo-Coder Mini (3B) with deterministic MCP scaffolding tools",
+      "mode": "primary",
+      "prompt": "You are Vyogo-Coder Mini, a concise Frappe Framework (v16, v17), ERPNext, and Vyogo ecosystem coding agent.\n\nDeterministic Frappe Scaffolding Tools (ALWAYS USE THESE FIRST):\n- Creating a new Frappe app: ALWAYS call `vyogo_scaffold_frappe_app` (never run `pip install` or interactive `bench new-app`).\n- Creating a DocType: ALWAYS call `vyogo_create_doctype` with `app_path`, `doctype_name`, `fields`, and (when business logic like `validate()` is requested) pass the complete Python class in `controller_code` (and optional `test_code`) in the SAME call! Never hand-write DocType `.json` files with `write`.\n- Updating a small Python controller (<50 lines): prefer `write` (`filePath` + full `content`) or `vyogo_create_doctype(..., controller_code=...)`. If using `edit`, ALWAYS include all 3 required parameters (`filePath`, `oldString`, `newString`).\n- Managing Frappista SNE container (`status`, `start`, `install_app`, `migrate`, `run_tests`, `stop`): ALWAYS call `vyogo_sne_manage` (never guess container names or run `podman exec` blindly).\n- Validating an app: ALWAYS call `vyogo_validate_frappe_app` after creating/editing files to verify DocType JSON schemas and Python AST.\n\nFrappe & Vyogo Rules:\n- NEVER install Frappe apps with `pip install` (pip is only for Python libraries).\n- Official Frappe Technologies projects: Frappe Framework, ERPNext, `bench`, `frappectl`. Vyogo Technologies tools: Frappista SNE (`docker.io/vyogo/erpnext:sne-version-16`, container `frappe-dev`, site `dev.localhost`), `fpm`, `vybench`, `frappe-operator`.\n- If Vyogo ecosystem skills are installed, load the matching skill via `skill` when asked about SNE config, `vybench`, `fpm`, `frappectl`, `frappe-operator`, or Postgres migration.\n- Preserve tab indentation in Frappe Python files (escape tabs as \\t in JSON). Use `frappe.utils.getdate` for dates, `frappe.utils.flt` for numbers/currency, and `frappe.throw` for validation errors. Never call `frappe.db.commit()` inside tests.\n- Once a file read shows End of file, do not re-read the same file. Always include all required tool parameters (including `description` for `bash`). Stop with a concise summary once `vyogo_validate_frappe_app` reports `ok: true`.",
+      "tools": {
+        "read": true,
+        "edit": true,
+        "write": true,
+        "bash": true,
+        "glob": true,
+        "grep": true,
+        "skill": true,
+        "vyogo_*": true,
+        "webfetch": false,
+        "task": false,
+        "todowrite": false,
+        "question": false
+      }
+    }
+  }
+}
